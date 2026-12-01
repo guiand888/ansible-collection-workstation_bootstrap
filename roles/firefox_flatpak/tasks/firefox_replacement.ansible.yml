@@ -21,6 +21,27 @@
   ignore_errors: "{{ ansible_check_mode }}"
   when: firefox_flatpak_remove_rpm | bool
 
+# openSUSE pulls MozillaFirefox in through the GNOME pattern's recommends, so a
+# plain removal lets zypper dup / YaST / PackageKit reinstall it; lock the names.
+- name: Check existing zypper locks (openSUSE)
+  ansible.builtin.command: zypper --non-interactive locks
+  register: firefox_flatpak_zypper_locks
+  become: true
+  changed_when: false
+  when:
+    - firefox_flatpak_remove_rpm | bool
+    - ansible_facts['pkg_mgr'] == 'zypper'
+
+- name: Lock removed Firefox RPM packages against reinstall (openSUSE)
+  ansible.builtin.command: "zypper --non-interactive addlock {{ item }}"
+  loop: "{{ firefox_flatpak_rpm_packages }}"
+  become: true
+  changed_when: true
+  when:
+    - firefox_flatpak_remove_rpm | bool
+    - ansible_facts['pkg_mgr'] == 'zypper'
+    - item not in firefox_flatpak_zypper_locks.stdout
+
 - name: Install Firefox Flatpak
   community.general.flatpak:
     name: "{{ firefox_flatpak_package_name }}"

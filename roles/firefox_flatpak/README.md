@@ -3,6 +3,8 @@ Firefox Flatpak
 
 Replaces the Firefox RPM package with the Firefox Flatpak version on Linux systems. Includes intelligent profile migration from the RPM Firefox location (`~/.mozilla/firefox`) to the Flatpak Firefox location (`~/.var/app/org.mozilla.firefox/.mozilla/firefox`).
 
+On openSUSE (zypper), the removed RPM packages are additionally locked with `zypper addlock`, because the GNOME pattern recommends them and would otherwise reinstall them on the next `zypper dup` / YaST / PackageKit run.
+
 Requirements
 ------------
 
@@ -25,6 +27,7 @@ The following variables can be configured in `defaults/main.yml`:
 - `firefox_flatpak_migrate_profile: true` - Whether to migrate existing profiles from RPM to Flatpak location
 - `firefox_flatpak_rpm_profile_path` - Path to RPM Firefox profiles (default: `~/.mozilla/firefox`)
 - `firefox_flatpak_flatpak_profile_path` - Path to Flatpak Firefox profiles (default: `~/.var/app/org.mozilla.firefox/.mozilla/firefox`)
+- `firefox_flatpak_rpm_packages` - Native browser packages to remove (and lock on openSUSE); override per distro (default: Fedora names)
 
 Dependencies
 ------------
