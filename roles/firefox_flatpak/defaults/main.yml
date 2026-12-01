@@ -29,6 +29,7 @@ firefox_flatpak_flatpak_profile_path: "{{ lookup('ansible.builtin.env', 'HOME') 
 
 # Native browser packages removed when firefox_flatpak_remove_rpm is true.
 # Override per distro (e.g. MozillaFirefox on openSUSE).
+# On zypper systems these names are also added to the zypper lock after removal.
 firefox_flatpak_rpm_packages:
   - anaconda-webui
   - firefox-langpacks
