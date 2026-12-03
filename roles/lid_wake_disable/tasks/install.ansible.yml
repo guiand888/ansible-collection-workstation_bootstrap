@@ -1,0 +1,71 @@
+#SPDX-License-Identifier: MIT-0
+---
+# Child task file: install.ansible.yml
+# The runtime write to /proc/acpi/wakeup does not survive a reboot, and the EC
+# can re-arm the wake bit across an S3 cycle, so the disable is re-applied at
+# boot by a oneshot unit and after every resume by a systemd-sleep hook.
+
+- name: Ensure the systemd sleep hook directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system-sleep
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the wake disable script
+  ansible.builtin.copy:
+    dest: "{{ lid_wake_disable_script_path }}"
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # Disable {{ lid_wake_disable_device }} as an ACPI wake source.
+      # {{ lid_wake_disable_wakeup_file }} toggles on write, so only write when
+      # the device is currently enabled; this keeps the script idempotent for
+      # the boot unit and the resume hook.
+      if grep -q '^{{ lid_wake_disable_device }}.*enabled' {{ lid_wake_disable_wakeup_file }} 2>/dev/null; then
+          echo {{ lid_wake_disable_device }} > {{ lid_wake_disable_wakeup_file }}
+          echo "{{ lid_wake_disable_device }} wake disabled"
+      else
+          echo "{{ lid_wake_disable_device }} wake already disabled"
+      fi
+
+- name: Install the boot-time systemd unit
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ lid_wake_disable_unit_name }}"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Disable {{ lid_wake_disable_device }} as an ACPI wake source
+
+      [Service]
+      Type=oneshot
+      ExecStart={{ lid_wake_disable_script_path }}
+      RemainAfterExit=yes
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart lid wake disable
+
+- name: Install the resume hook
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system-sleep/{{ lid_wake_disable_hook_name }}"
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # Re-apply after resume in case firmware re-armed the ACPI wake bit.
+      [ "$2" = "post" ] && exec {{ lid_wake_disable_script_path }}
+      exit 0
+
+- name: Enable and start the boot-time unit
+  ansible.builtin.systemd_service:
+    name: "{{ lid_wake_disable_unit_name }}"
+    enabled: true
+    state: started
+    daemon_reload: true

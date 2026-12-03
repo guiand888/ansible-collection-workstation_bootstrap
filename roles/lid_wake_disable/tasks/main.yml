@@ -1,0 +1,22 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for lid_wake_disable
+
+- name: Disable the ACPI lid switch as a wake source
+  when:
+    - lid_wake_disable_enable | bool
+  block:
+    - name: Validate the ACPI wakeup interface and device
+      ansible.builtin.include_tasks: prerequisites.ansible.yml
+
+    - name: Install the boot and resume persistence layer
+      ansible.builtin.include_tasks: install.ansible.yml
+
+    - name: Apply the wake disable at runtime
+      ansible.builtin.include_tasks: apply_runtime.ansible.yml
+      when: lid_wake_disable_apply_runtime | bool
+
+- name: Skip the lid wake disable
+  ansible.builtin.debug:
+    msg: "lid_wake_disable is disabled (lid_wake_disable_enable: false); skipping."
+  when: not (lid_wake_disable_enable | bool)
