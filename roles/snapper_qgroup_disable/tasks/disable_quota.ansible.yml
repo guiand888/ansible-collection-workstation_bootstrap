@@ -1,0 +1,40 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: disable_quota.ansible.yml
+# Stops the kernel qgroup accounting on the filesystem. While quota is enabled,
+# qgroup number changes (snapshot create/delete, cleanup) trigger rescan work
+# on freezable btrfs workqueues; a rescan in flight blocks the suspend freezer
+# and makes suspend fail with "Device or resource busy". Disabling quota is
+# immediate, needs no reboot, and snapper keeps working without it.
+
+- name: Read the quota status
+  ansible.builtin.command:
+    argv:
+      - btrfs
+      - quota
+      - show
+      - "{{ snapper_qgroup_disable_subvolume }}"
+  register: snapper_qgroup_disable_quota_show
+  changed_when: false
+  failed_when: false
+
+- name: Compute the quota state
+  ansible.builtin.set_fact:
+    snapper_qgroup_disable_quota_enabled: >-
+      {{ snapper_qgroup_disable_quota_show.stdout is search('Status:\s*enabled') }}
+
+- name: Disable btrfs quota
+  ansible.builtin.command:
+    argv:
+      - btrfs
+      - quota
+      - disable
+      - "{{ snapper_qgroup_disable_subvolume }}"
+  when: snapper_qgroup_disable_quota_enabled | bool
+  changed_when: true
+
+- name: Display the quota state
+  ansible.builtin.debug:
+    msg: >-
+      btrfs quota {{ 'was disabled on ' ~ snapper_qgroup_disable_subvolume
+      if snapper_qgroup_disable_quota_enabled | bool
+      else 'already disabled on ' ~ snapper_qgroup_disable_subvolume }}

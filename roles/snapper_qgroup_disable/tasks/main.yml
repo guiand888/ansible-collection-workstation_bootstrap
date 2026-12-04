@@ -1,0 +1,23 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for snapper_qgroup_disable
+
+- name: Clear snapper qgroups and disable btrfs quota
+  when:
+    - snapper_qgroup_disable_enable | bool
+  become: true
+  block:
+    - name: Validate the snapper and btrfs prerequisites
+      ansible.builtin.include_tasks: prerequisites.ansible.yml
+
+    - name: Clear the QGROUP setting in the snapper configs
+      ansible.builtin.include_tasks: configure_snapper.ansible.yml
+
+    - name: Disable btrfs quota at runtime
+      ansible.builtin.include_tasks: disable_quota.ansible.yml
+      when: snapper_qgroup_disable_apply_runtime | bool
+
+- name: Skip the snapper qgroup disable
+  ansible.builtin.debug:
+    msg: "snapper_qgroup_disable is disabled (snapper_qgroup_disable_enable: false); skipping."
+  when: not (snapper_qgroup_disable_enable | bool)

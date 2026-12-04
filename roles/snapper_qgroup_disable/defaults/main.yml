@@ -1,0 +1,19 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for snapper_qgroup_disable
+
+# snapper_qgroup_disable_enable: Whether to clear snapper qgroups and disable btrfs quota
+snapper_qgroup_disable_enable: true
+
+# snapper_qgroup_disable_configs: snapper config names whose QGROUP setting is cleared
+snapper_qgroup_disable_configs:
+  - "root"
+
+# snapper_qgroup_disable_config_dir: directory holding the snapper config files
+snapper_qgroup_disable_config_dir: "/etc/snapper/configs"
+
+# snapper_qgroup_disable_subvolume: btrfs subvolume (mount point) on which quota is disabled
+snapper_qgroup_disable_subvolume: "/"
+
+# snapper_qgroup_disable_apply_runtime: Also disable quota on the running filesystem, without a reboot
+snapper_qgroup_disable_apply_runtime: true

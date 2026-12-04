@@ -1,0 +1,26 @@
+#SPDX-License-Identifier: MIT-0
+galaxy_info:
+  author: Guillaume Andre (@guiand888)
+  description: Clear snapper qgroups and disable btrfs quota so snapshot accounting work cannot block suspend
+  company: personal
+
+  license: MIT-0
+
+  min_ansible_version: "2.12"
+
+  platforms:
+    - name: Fedora
+      versions:
+        - all
+    - name: openSUSE
+      versions:
+        - all
+
+  galaxy_tags:
+    - btrfs
+    - snapper
+    - suspend
+    - laptop
+    - filesystem
+
+dependencies: []

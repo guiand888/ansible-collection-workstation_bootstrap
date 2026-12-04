@@ -1,0 +1,29 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: prerequisites.ansible.yml
+# The role needs a btrfs subvolume to act on and one snapper config file per
+# entry of snapper_qgroup_disable_configs. Failing fast here beats a half-
+# applied run that clears configs but leaves quota accounting on.
+
+- name: Look up the subvolume mount
+  ansible.builtin.set_fact:
+    snapper_qgroup_disable_mount: >-
+      {{ ansible_facts['mounts'] | selectattr('mount', 'equalto', snapper_qgroup_disable_subvolume) | list | first | default({}) }}
+
+- name: Fail when the subvolume is not a mounted btrfs filesystem
+  ansible.builtin.fail:
+    msg: >-
+      {{ snapper_qgroup_disable_subvolume }} is not a mounted btrfs filesystem;
+      snapper qgroups and quota only apply to btrfs.
+  when: snapper_qgroup_disable_mount.fstype | default('') != 'btrfs'
+
+- name: Check for the snapper config files
+  ansible.builtin.stat:
+    path: "{{ snapper_qgroup_disable_config_dir }}/{{ item }}"
+  loop: "{{ snapper_qgroup_disable_configs }}"
+  register: snapper_qgroup_disable_config_stat
+
+- name: Fail when a snapper config is missing
+  ansible.builtin.fail:
+    msg: "Snapper config {{ item.item }} not found in {{ snapper_qgroup_disable_config_dir }}."
+  loop: "{{ snapper_qgroup_disable_config_stat.results }}"
+  when: not item.stat.exists
