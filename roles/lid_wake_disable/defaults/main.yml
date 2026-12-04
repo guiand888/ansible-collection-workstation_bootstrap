@@ -1,0 +1,24 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for lid_wake_disable
+
+# lid_wake_disable_enable: Whether to disable the ACPI lid switch as a wake source
+lid_wake_disable_enable: true
+
+# lid_wake_disable_device: ACPI device name as listed in /proc/acpi/wakeup
+lid_wake_disable_device: "LID0"
+
+# lid_wake_disable_wakeup_file: Path to the kernel ACPI wakeup interface
+lid_wake_disable_wakeup_file: "/proc/acpi/wakeup"
+
+# lid_wake_disable_apply_runtime: Also disable the wake source immediately, without a reboot
+lid_wake_disable_apply_runtime: true
+
+# lid_wake_disable_script_path: Path of the idempotent disable script
+lid_wake_disable_script_path: "/usr/local/sbin/lid-wake-disable"
+
+# lid_wake_disable_unit_name: Boot-time oneshot unit that re-applies the disable
+lid_wake_disable_unit_name: "lid-wake-disable.service"
+
+# lid_wake_disable_hook_name: systemd-sleep hook that re-applies the disable after every resume
+lid_wake_disable_hook_name: "lid-wake-disable"

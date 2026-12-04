@@ -1,0 +1,37 @@
+#SPDX-License-Identifier: MIT-0
+---
+# Child task file: prerequisites.ansible.yml
+# /proc/acpi/wakeup is the kernel interface for per-device ACPI wake sources.
+# Writing a device name TOGGLES its state, so every write in this role is
+# guarded by a read of the current state.
+
+- name: Check for the ACPI wakeup interface
+  ansible.builtin.stat:
+    path: "{{ lid_wake_disable_wakeup_file }}"
+  register: lid_wake_disable_wakeup_stat
+
+- name: Fail when the ACPI wakeup interface is missing
+  ansible.builtin.fail:
+    msg: >-
+      {{ lid_wake_disable_wakeup_file }} not found;
+      this role needs ACPI wakeup support (laptops).
+  when: not lid_wake_disable_wakeup_stat.stat.exists
+
+- name: Read the ACPI wakeup table
+  ansible.builtin.slurp:
+    src: "{{ lid_wake_disable_wakeup_file }}"
+  register: lid_wake_disable_wakeup_raw
+
+- name: Extract the device wake line
+  ansible.builtin.set_fact:
+    lid_wake_disable_device_line: >-
+      {{ (lid_wake_disable_wakeup_raw.content | b64decode).splitlines()
+         | select('match', '^' ~ lid_wake_disable_device ~ '\s')
+         | list | first | default('') }}
+
+- name: Fail when the device is not a wake source
+  ansible.builtin.fail:
+    msg: >-
+      {{ lid_wake_disable_device }} is not listed in {{ lid_wake_disable_wakeup_file }};
+      nothing to disable.
+  when: lid_wake_disable_device_line | length == 0
