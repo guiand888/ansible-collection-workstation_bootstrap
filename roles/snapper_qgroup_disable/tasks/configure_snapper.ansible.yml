@@ -1,0 +1,14 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: configure_snapper.ansible.yml
+# QGROUP tells snapper which btrfs qgroup tracks each snapshot. A non-empty
+# value makes snapper create qgroups and its cleanup request qgroup accounting;
+# an empty value keeps snapper fully functional while counting snapshots by
+# number and df-based free space (FREE_LIMIT) only. The stock openSUSE template
+# ships QGROUP="" for this reason; configs created by older installers may not.
+
+- name: Clear the QGROUP setting in the snapper configs
+  ansible.builtin.lineinfile:
+    path: "{{ snapper_qgroup_disable_config_dir }}/{{ item }}"
+    regexp: '^QGROUP=.*'
+    line: 'QGROUP=""'
+  loop: "{{ snapper_qgroup_disable_configs }}"

@@ -1,0 +1,10 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: install.ansible.yml
+# The release RPMs carry the repository files and the GPG keys; shipping bare .repo files
+# instead would leave the keys untrusted. dnf installs URL RPMs idempotently: an already
+# installed release RPM is a no-op, and the version matches the installed Fedora release.
+
+- name: Install the RPM Fusion release RPMs
+  ansible.builtin.dnf:
+    name: "{{ rpm_fusion_release_rpms }}"
+    state: present

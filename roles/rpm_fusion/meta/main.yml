@@ -1,0 +1,22 @@
+#SPDX-License-Identifier: MIT-0
+galaxy_info:
+  author: Guillaume Andre (@guiand888)
+  description: Install the RPM Fusion free and nonfree repositories and enable the openh264 repository on Fedora
+  company: personal
+
+  license: MIT-0
+
+  min_ansible_version: "2.12"
+
+  platforms:
+    - name: Fedora
+      versions:
+        - all
+
+  galaxy_tags:
+    - fedora
+    - rpmfusion
+    - repositories
+    - codecs
+
+dependencies: []
