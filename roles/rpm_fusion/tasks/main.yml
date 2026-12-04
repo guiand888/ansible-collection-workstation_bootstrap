@@ -1,0 +1,23 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for rpm_fusion
+
+- name: Configure the RPM Fusion repositories
+  when:
+    - rpm_fusion_enable | bool
+    - ansible_facts['distribution'] == 'Fedora'
+  become: true
+  block:
+    - name: Include tasks to install the RPM Fusion release RPMs
+      ansible.builtin.include_tasks: install.ansible.yml
+
+    - name: Include tasks to enable the openh264 repository
+      ansible.builtin.include_tasks: openh264.ansible.yml
+      when: rpm_fusion_enable_openh264 | bool
+
+- name: Skip RPM Fusion on unsupported OS
+  ansible.builtin.debug:
+    msg: "rpm_fusion only applies to Fedora; skipping on {{ ansible_facts['distribution'] }}."
+  when:
+    - rpm_fusion_enable | bool
+    - ansible_facts['distribution'] != 'Fedora'

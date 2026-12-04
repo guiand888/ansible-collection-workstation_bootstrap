@@ -1,0 +1,25 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for rpm_fusion
+
+# rpm_fusion_enable: Whether to run this role at all
+rpm_fusion_enable: true
+
+# rpm_fusion_release_version: Fedora release the RPM Fusion release RPMs are fetched for;
+# defaults to the installed release
+rpm_fusion_release_version: "{{ ansible_facts['distribution_version'] }}"
+
+# rpm_fusion_release_rpms: The release RPMs that provide the repository files and GPG keys
+rpm_fusion_release_rpms:
+  - "https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ rpm_fusion_release_version }}.noarch.rpm"
+  - "https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ rpm_fusion_release_version }}.noarch.rpm"
+
+# rpm_fusion_enable_openh264: Enable the fedora-cisco-openh264 repository shipped (disabled)
+# by fedora-release; the repository file must already exist
+rpm_fusion_enable_openh264: true
+
+# rpm_fusion_openh264_repo_file: Path of the openh264 repository file
+rpm_fusion_openh264_repo_file: "/etc/yum.repos.d/fedora-cisco-openh264.repo"
+
+# rpm_fusion_openh264_repo_id: Repository id (the INI section) inside the openh264 repo file
+rpm_fusion_openh264_repo_id: "fedora-cisco-openh264"

@@ -1,0 +1,25 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: openh264.ansible.yml
+# fedora-release ships the openh264 repository file disabled; enabling it is one INI value.
+# ini_file keeps this idempotent without shelling out to `dnf config-manager`.
+
+- name: Check for the openh264 repository file
+  ansible.builtin.stat:
+    path: "{{ rpm_fusion_openh264_repo_file }}"
+  register: rpm_fusion_openh264_stat
+
+- name: Enable the openh264 repository
+  community.general.ini_file:
+    path: "{{ rpm_fusion_openh264_repo_file }}"
+    section: "{{ rpm_fusion_openh264_repo_id }}"
+    option: enabled
+    value: "1"
+    mode: "0644"
+  when: rpm_fusion_openh264_stat.stat.exists
+
+- name: Warn when the openh264 repository file is missing
+  ansible.builtin.debug:
+    msg: >-
+      {{ rpm_fusion_openh264_repo_file }} not found; expected from fedora-release.
+      The openh264 repository was not enabled.
+  when: not rpm_fusion_openh264_stat.stat.exists
