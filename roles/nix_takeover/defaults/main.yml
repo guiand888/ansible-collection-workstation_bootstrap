@@ -1,0 +1,21 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for nix_takeover
+
+# nix_takeover_enable: Whether to run this role at all
+nix_takeover_enable: true
+
+# nix_takeover_packages: Distro packages that are (or will be) owned by Nix through home-manager.
+# Set by the deployment (the playbook vars), because the list mirrors what its home-manager
+# configuration installs; a distro package is only removed once the Nix profile of one of
+# nix_takeover_users actually provides the same tool.
+nix_takeover_packages: []
+
+# nix_takeover_users: Login users whose Nix profiles are checked for replacement tools and whose
+# bootstrap caches are cleaned. Set by the deployment; the lookup runs on the controller,
+# i.e. as the invoking user, even under become (same pattern as nix_users).
+nix_takeover_users: []
+
+# nix_takeover_bootstrap_cache: Directory under each user's home that held the ephemeral
+# curl-installed chezmoi used during bootstrap; removed unconditionally when present.
+nix_takeover_bootstrap_cache: ".cache/chezmoi-bootstrap"

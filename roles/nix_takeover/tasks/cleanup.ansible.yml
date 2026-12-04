@@ -1,0 +1,18 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: cleanup.ansible.yml
+# The bootstrap installs chezmoi through the curl one-liner into an ephemeral directory
+# (see the dotfiles README) and never removes it. This task converges that artifact away,
+# unconditionally: the directory is by definition a throwaway, and state: absent makes
+# the task a no-op once it is gone.
+
+- name: Remove the ephemeral bootstrap chezmoi of each user
+  ansible.builtin.file:
+    path: "/home/{{ item }}/{{ nix_takeover_bootstrap_cache }}"
+    state: absent
+  loop: "{{ nix_takeover_users }}"
+
+- name: Display the cleanup result
+  ansible.builtin.debug:
+    msg: >-
+      Bootstrap artifact directories removed (when they existed) for
+      {{ nix_takeover_users | join(', ') }}.

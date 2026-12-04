@@ -1,0 +1,36 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: takeover.ansible.yml
+# A distro package is removed only when a user's Nix profile already provides the same tool.
+# Checking the profile binary on disk (instead of PATH) keeps the decision independent of
+# which shell runs the playbook: the replacement must exist, not merely be visible. On the
+# first bootstrap run no Nix profile tools exist yet, so this is a no-op and the distro
+# packages stay; the first run after `home-manager switch` converges them away. The
+# bootstrap-provided ansible that runs the play is never uninstalled from under itself,
+# because a Nix ansible can only be in the profile after home-manager switched.
+
+- name: Check which tools each user's Nix profile provides
+  ansible.builtin.stat:
+    path: "/home/{{ item.0 }}/.nix-profile/bin/{{ item.1 }}"
+  loop: "{{ nix_takeover_pairs }}"
+  loop_control:
+    label: "{{ item.1 }} ({{ item.0 }})"
+  register: nix_takeover_profile_stat
+
+- name: Compute the superseded distro packages
+  ansible.builtin.set_fact:
+    nix_takeover_superseded: >-
+      {{ nix_takeover_pairs | zip(nix_takeover_profile_stat.results)
+         | selectattr('1.stat.exists') | map(attribute='0.1') | unique | list }}
+
+- name: Remove the distro packages that Nix already replaces
+  ansible.builtin.package:
+    name: "{{ nix_takeover_superseded }}"
+    state: absent
+  when: nix_takeover_superseded | length > 0
+
+- name: Display the takeover result
+  ansible.builtin.debug:
+    msg: >-
+      {{ 'Removed distro packages: ' ~ nix_takeover_superseded | join(', ')
+         if nix_takeover_superseded | length > 0
+         else 'No distro package superseded yet; nothing to remove (run again after home-manager switch).' }}

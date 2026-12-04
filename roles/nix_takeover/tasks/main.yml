@@ -1,0 +1,32 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for nix_takeover
+
+- name: Converge user tooling to Nix ownership
+  when:
+    - nix_takeover_enable | bool
+  block:
+    - name: Validate the role variables
+      ansible.builtin.assert:
+        that:
+          - nix_takeover_packages | length > 0
+          - nix_takeover_users | length > 0
+        fail_msg: >-
+          nix_takeover needs nix_takeover_packages (the home-manager-owned tools) and
+          nix_takeover_users (the login users to check); both are set by the playbook vars.
+        quiet: true
+
+    - name: Compute the user/package pairs
+      ansible.builtin.set_fact:
+        nix_takeover_pairs: "{{ nix_takeover_users | product(nix_takeover_packages) | list }}"
+
+    - name: Include tasks to uninstall the superseded distro packages
+      ansible.builtin.include_tasks: takeover.ansible.yml
+
+    - name: Include tasks to clean the bootstrap artifacts
+      ansible.builtin.include_tasks: cleanup.ansible.yml
+
+- name: Skip the Nix takeover
+  ansible.builtin.debug:
+    msg: "nix_takeover is disabled (nix_takeover_enable: false); skipping."
+  when: not (nix_takeover_enable | bool)
