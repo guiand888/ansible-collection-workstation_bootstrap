@@ -21,6 +21,10 @@
       ansible.builtin.include_tasks: configure_s3_sleep.ansible.yml
       when: s3_deep_sleep_apply_runtime | bool
 
+    - name: Include tasks to manage the systemd sleep.conf drop-in
+      ansible.builtin.include_tasks: configure_sleep_conf.ansible.yml
+      when: s3_deep_sleep_manage_sleep_conf | bool
+
 - name: Skip S3 deep sleep on unsupported OS
   ansible.builtin.debug:
     msg: "s3_deep_sleep supports Fedora and openSUSE Tumbleweed; skipping on {{ ansible_facts['distribution'] }}."

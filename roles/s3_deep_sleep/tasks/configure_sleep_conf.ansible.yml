@@ -1,0 +1,24 @@
+#SPDX-License-Identifier: MIT-0
+# Child task file: configure_sleep_conf.ansible.yml
+# Keeps the systemd sleep stack aligned with the kernel command line. Setting
+# MemorySleepMode to a single mode (no s2idle fallback) makes an aborted suspend
+# fail loudly instead of silently retrying with s2idle, which on EC-buggy
+# firmware produced suspend/resume churn.
+
+- name: Ensure the systemd sleep.conf.d directory exists
+  ansible.builtin.file:
+    path: "{{ s3_deep_sleep_sleep_conf_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Manage the systemd sleep drop-in
+  ansible.builtin.copy:
+    dest: "{{ s3_deep_sleep_sleep_conf_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Sleep]
+      MemorySleepMode={{ s3_deep_sleep_mode }}

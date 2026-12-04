@@ -21,3 +21,10 @@ s3_deep_sleep_apply_runtime: true
 
 # s3_deep_sleep_check_current: Whether to check current setting before applying at runtime
 s3_deep_sleep_check_current: true
+
+# s3_deep_sleep_manage_sleep_conf: Also manage the systemd sleep.conf drop-in so the sleep stack
+# does not fall back to another mode when a suspend attempt aborts
+s3_deep_sleep_manage_sleep_conf: true
+
+# s3_deep_sleep_sleep_conf_path: Path of the systemd sleep.conf drop-in managed by this role
+s3_deep_sleep_sleep_conf_path: "/etc/systemd/sleep.conf.d/10-mem-deep.conf"

@@ -24,6 +24,8 @@ The following variables can be configured in `defaults/main.yml`:
 - `s3_deep_sleep_apply_runtime: true` - Also write the mode to sysfs so it applies without a reboot
 - `s3_deep_sleep_mem_sleep_path: "/sys/power/mem_sleep"` - Path to the mem_sleep sysfs file
 - `s3_deep_sleep_check_current: true` - Display the current and available modes before applying
+- `s3_deep_sleep_manage_sleep_conf: true` - Also manage the systemd sleep.conf drop-in so the sleep stack does not fall back to another mode when a suspend attempt aborts
+- `s3_deep_sleep_sleep_conf_path: "/etc/systemd/sleep.conf.d/10-mem-deep.conf"` - Path of the systemd sleep.conf drop-in managed by this role
 
 Removed in 4.0.0: `s3_deep_sleep_update_grub` and `s3_deep_sleep_grub_config_path` (the role no longer runs `grub2-mkconfig`).
 
@@ -61,6 +63,7 @@ What This Role Does
    - **openSUSE with classic GRUB2**: edits `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub` and runs `update-bootloader --refresh`.
    - The bootloader is read from `LOADER_TYPE` in `/etc/sysconfig/bootloader`; an unknown one fails with instructions.
 2. **Apply now** (`s3_deep_sleep_apply_runtime`): writes the mode to `/sys/power/mem_sleep` when the firmware offers it, otherwise warns and skips.
+3. **Align systemd** (`s3_deep_sleep_manage_sleep_conf`): writes `MemorySleepMode=<mode>` to a `sleep.conf.d` drop-in. A single mode makes an aborted suspend fail loudly instead of silently retrying with the next allowed mode (e.g. s2idle), which on EC-buggy firmware produced suspend/resume churn.
 
 **Important Notes:**
 - The 'deep' sleep mode provides better power savings than 's2idle' but only works if the firmware exposes S3.
