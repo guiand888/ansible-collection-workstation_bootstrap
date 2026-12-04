@@ -10,3 +10,8 @@ dnf_fastestmirror_config_file: "/etc/dnf/dnf.conf"
 
 # dnf_fastestmirror_value: Value to set for fastestmirror (0=disabled, 1=enabled)
 dnf_fastestmirror_value: "1"
+
+# dnf_fastestmirror_excludes: Mirrors excluded from every dnf operation (an `exclude=` line in
+# dnf.conf). Set to [] to manage no exclude line at all.
+dnf_fastestmirror_excludes:
+  - "mirrors.ustc.edu.cn"

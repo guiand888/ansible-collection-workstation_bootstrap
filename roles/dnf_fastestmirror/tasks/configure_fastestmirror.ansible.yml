@@ -18,6 +18,28 @@
   when: dnf_config_stat.stat.exists
   register: fastestmirror_configured
 
+- name: Configure the DNF mirror excludes
+  ansible.builtin.lineinfile:
+    path: "{{ dnf_fastestmirror_config_file }}"
+    regexp: '^exclude='
+    line: "exclude={{ dnf_fastestmirror_excludes | join(',') }}"
+    state: present
+    create: false
+  become: true
+  when:
+    - dnf_config_stat.stat.exists
+    - dnf_fastestmirror_excludes | length > 0
+
+- name: Remove the DNF mirror excludes line when unconfigured
+  ansible.builtin.lineinfile:
+    path: "{{ dnf_fastestmirror_config_file }}"
+    regexp: '^exclude='
+    state: absent
+  become: true
+  when:
+    - dnf_config_stat.stat.exists
+    - dnf_fastestmirror_excludes | length == 0
+
 - name: Display configuration completion message
   ansible.builtin.debug:
     msg: "DNF fastest mirror enabled in {{ dnf_fastestmirror_config_file }}"

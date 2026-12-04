@@ -20,6 +20,7 @@ The following variables can be configured in `defaults/main.yml`:
 - `dnf_fastestmirror_enable: true` - Whether to enable fastest mirror configuration
 - `dnf_fastestmirror_config_file: "/etc/dnf/dnf.conf"` - Path to DNF configuration file
 - `dnf_fastestmirror_value: "1"` - Value to set ("1"=enabled, "0"=disabled)
+- `dnf_fastestmirror_excludes: ["mirrors.ustc.edu.cn"]` - Mirrors excluded from every dnf operation (an `exclude=` line in dnf.conf); `[]` removes the line
 
 Dependencies
 ------------
