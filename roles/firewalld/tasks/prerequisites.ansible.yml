@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: prerequisites.ansible.yml
+# Assertions shared by every entry. All read-only, so they also run in check mode.
+
+- name: Gather the service states
+  ansible.builtin.service_facts:
+
+- name: Assert that firewalld is enabled and running
+  ansible.builtin.assert:
+    that:
+      - "'firewalld.service' in ansible_facts['services']"
+      - ansible_facts['services']['firewalld.service']['status'] | default('') == 'enabled'
+      - ansible_facts['services']['firewalld.service']['state'] | default('') == 'running'
+    fail_msg: >-
+      firewalld must be enabled and running (found
+      {{ ansible_facts['services']['firewalld.service']['status'] | default('not installed') }} /
+      {{ ansible_facts['services']['firewalld.service']['state'] | default('not installed') }}).
+      Install and enable it first: systemctl enable --now firewalld
+    quiet: true
+
+- name: Gather the installed packages
+  ansible.builtin.package_facts:
+    manager: auto
+
+- name: Read the firewalld default zone
+  ansible.builtin.command: firewall-cmd --get-default-zone
+  register: firewalld_default_zone
+  changed_when: false
+  check_mode: false
+
+- name: Read the permanent zones
+  ansible.builtin.command: firewall-cmd --permanent --get-zones
+  register: firewalld_known_zones
+  changed_when: false
+  check_mode: false
+
+- name: Read the known services
+  ansible.builtin.command: firewall-cmd --permanent --get-services
+  register: firewalld_known_services
+  changed_when: false
+  check_mode: false
