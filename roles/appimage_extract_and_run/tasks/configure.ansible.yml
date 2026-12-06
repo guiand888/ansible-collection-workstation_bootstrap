@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: configure.ansible.yml
+# A type-2 AppImage normally mounts its squashfs through a FUSE server that lives in the application's
+# own cgroup. During suspend systemd freezes user.slice, FUSE server included, and a thread that
+# page-faults on that mount can then never be frozen: "Failed to freeze unit 'user.slice'" followed by
+# "Freezing user space processes failed ... refusing to freeze". APPIMAGE_EXTRACT_AND_RUN=1 makes the
+# runtime unpack to a temporary directory and exec from plain files, so no FUSE server exists.
+
+- name: Ensure the environment.d directory exists
+  ansible.builtin.file:
+    path: "{{ appimage_extract_and_run_conf_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the environment.d drop-in
+  ansible.builtin.copy:
+    dest: "{{ appimage_extract_and_run_conf_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (guiand888.workstation_bootstrap.appimage_extract_and_run).
+      # Unpack AppImages instead of mounting them through FUSE: a FUSE server frozen by the
+      # suspend cgroup freeze deadlocks the application and aborts the suspend.
+      APPIMAGE_EXTRACT_AND_RUN=1
+
+- name: Note that a new session is required
+  ansible.builtin.debug:
+    msg: >-
+      {{ appimage_extract_and_run_conf_path }} is read when a user's systemd user manager starts:
+      log out and back in (or reboot), then restart any AppImage that is already running.

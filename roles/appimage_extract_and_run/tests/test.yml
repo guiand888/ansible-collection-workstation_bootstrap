@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Test appimage_extract_and_run
+  hosts: localhost
+  remote_user: root
+  roles:
+    - appimage_extract_and_run

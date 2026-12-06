@@ -45,6 +45,7 @@ ansible-galaxy collection install guiand888.workstation_bootstrap
 ### Applications
 - `nextcloud_client` - Configure Nextcloud client
 - `ansible_vault_bitwarden` - Install Bitwarden CLI and ansible-vault integration
+- `appimage_extract_and_run` - Run AppImages unpacked (`APPIMAGE_EXTRACT_AND_RUN=1` through `environment.d`) instead of through a FUSE mount, which can deadlock the suspend freeze
 
 ### Developer Tooling
 - `nix` - Distro-packaged multi-user Nix daemon (Fedora, openSUSE Tumbleweed)
