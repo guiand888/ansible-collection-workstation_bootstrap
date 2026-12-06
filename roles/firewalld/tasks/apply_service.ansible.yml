@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Child task file: apply_service.ansible.yml, run once per entry (loop_var: firewalld_item).
-# The checks below fail the entry visibly, and change_service.ansible.yml only runs when they all
+# The checks below fail the entry visibly (a missing program only skips it when on_missing is skip), and change_service.ansible.yml only runs when they all
 # held. The gate matters because a playbook may set ignore_errors: a failed assert is then only
 # reported as ignored, and without the gate the tasks after it would still open the service.
 
@@ -23,23 +23,46 @@
             | intersect(ansible_facts['packages'].keys() | list) | length > 0)
          or (firewalld_path_stats.results | selectattr('stat.exists') | list | length > 0) }}
     firewalld_zone: "{{ (firewalld_item.zone | default('') | trim) or (firewalld_default_zone.stdout | trim) }}"
+    firewalld_missing_action: "{{ firewalld_item.on_missing | default(firewalld_on_missing) }}"
+
+- name: Record whether the software behind the service is installed
+  ansible.builtin.set_fact:
+    firewalld_requirement_ok: "{{ (not (firewalld_requirement_declared | bool)) or (firewalld_requirement_met | bool) }}"
 
 - name: Decide whether this entry may be changed
   ansible.builtin.set_fact:
     firewalld_entry_ready: >-
-      {{ ((not (firewalld_requirement_declared | bool)) or (firewalld_requirement_met | bool))
+      {{ (firewalld_requirement_ok | bool)
+         and (firewalld_missing_action in ['skip', 'fail'])
          and (firewalld_item.service in firewalld_known_services.stdout.split())
          and (firewalld_zone in firewalld_known_zones.stdout.split()) }}
 
+- name: Assert that on_missing is skip or fail
+  ansible.builtin.assert:
+    that: firewalld_missing_action in ['skip', 'fail']
+    fail_msg: "{{ firewalld_item.service }}: on_missing must be 'skip' or 'fail', not '{{ firewalld_missing_action }}'."
+    quiet: true
+
+- name: Skip the entry when its software is not installed
+  ansible.builtin.debug:
+    msg: >-
+      {{ firewalld_item.service }}: none of the required software was found (packages
+      {{ firewalld_item.requires_packages | default([]) }}, paths {{ firewalld_item.requires_paths | default([]) }});
+      leaving it closed. Set on_missing: fail to make this an error.
+  when:
+    - not (firewalld_requirement_ok | bool)
+    - firewalld_missing_action == 'skip'
+
 - name: Assert that the software behind the service is installed
   ansible.builtin.assert:
-    that: (not (firewalld_requirement_declared | bool)) or (firewalld_requirement_met | bool)
+    that: firewalld_requirement_ok | bool
     fail_msg: >-
       {{ firewalld_item.service }}: none of the required software was found. Looked for packages
       {{ firewalld_item.requires_packages | default([]) }} and paths
       {{ firewalld_item.requires_paths | default([]) }}.
       Install it first, or remove the entry from firewalld_services.
     quiet: true
+  when: firewalld_missing_action == 'fail'
 
 - name: Assert that firewalld knows the service
   ansible.builtin.assert:
