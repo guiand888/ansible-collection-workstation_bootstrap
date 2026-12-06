@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for appimage_extract_and_run
+
+# appimage_extract_and_run_enable: Whether to make AppImages unpack and run instead of mounting through FUSE
+appimage_extract_and_run_enable: true
+
+# appimage_extract_and_run_conf_path: environment.d drop-in read by systemd-environment-d-generator for
+# every user's systemd user manager (GNOME-launched applications and terminals inherit it)
+appimage_extract_and_run_conf_path: "/etc/environment.d/50-appimage-extract-and-run.conf"

@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Every parent of a nested path is listed too: ansible.builtin.file creates missing parents as the
 # invoking user (root under become) and only chowns the leaf, so "Nextcloud/Work" would leave

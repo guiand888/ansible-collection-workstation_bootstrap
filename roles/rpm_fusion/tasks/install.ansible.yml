@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 # Child task file: install.ansible.yml
 # The release RPMs carry the repository files and the GPG keys; shipping bare .repo files
 # instead would leave the keys untrusted. dnf installs URL RPMs idempotently: an already

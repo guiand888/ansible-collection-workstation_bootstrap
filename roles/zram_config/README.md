@@ -97,7 +97,7 @@ Since ZRAM is in RAM and uses compression, there's little downside to swapping e
 License
 -------
 
-GPL-3.0-only
+AGPL-3.0-only
 
 Author Information
 ------------------

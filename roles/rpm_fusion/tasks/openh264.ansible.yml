@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 # Child task file: openh264.ansible.yml
 # fedora-release ships the openh264 repository file disabled; enabling it is one INI value.
 # ini_file keeps this idempotent without shelling out to `dnf config-manager`.

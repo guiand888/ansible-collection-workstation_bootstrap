@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 # Child task file: cleanup.ansible.yml
 # The bootstrap installs chezmoi through the curl one-liner into an ephemeral directory
 # (see the dotfiles README) and never removes it. This task converges that artifact away,

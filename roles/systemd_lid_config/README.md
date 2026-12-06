@@ -59,7 +59,7 @@ To use this role, you can simply include it without specific variable overrides,
 
 ## License
 
-GPL-3.0-or-later
+AGPL-3.0-only
 
 ## Author
 

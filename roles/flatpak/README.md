@@ -58,7 +58,7 @@ To use this role, define the `flatpak_packages_to_install` variable in your play
 
 ## License
 
-GPL-3.0-or-later
+AGPL-3.0-only
 
 ## Author
 

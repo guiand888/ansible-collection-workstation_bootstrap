@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # The packaged nix.conf is a %config file: keep it as shipped and add one !include line.
 # Nix's !include takes a single file (no globs), and a missing file is tolerated with "!include".

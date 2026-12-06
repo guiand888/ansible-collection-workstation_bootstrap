@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # defaults file for sudo_targetpw
 # openSUSE ships `Defaults targetpw` in /usr/etc/sudoers, so sudo asks for the *target* user's

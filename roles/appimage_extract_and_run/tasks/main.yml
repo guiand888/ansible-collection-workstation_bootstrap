@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for appimage_extract_and_run
+
+- name: Make AppImages unpack and run instead of mounting through FUSE
+  when:
+    - appimage_extract_and_run_enable | bool
+  become: true
+  block:
+    - name: Include tasks to install the environment.d drop-in
+      ansible.builtin.include_tasks: configure.ansible.yml
+
+- name: Skip the AppImage extract-and-run setting
+  ansible.builtin.debug:
+    msg: "appimage_extract_and_run is disabled (appimage_extract_and_run_enable: false); skipping."
+  when: not (appimage_extract_and_run_enable | bool)

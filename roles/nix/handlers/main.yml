@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # handlers file for nix
 # The socket (openSUSE) re-activates the service on demand, so restarting the service is enough.

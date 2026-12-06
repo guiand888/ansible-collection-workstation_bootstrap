@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # The play usually runs with ignore_errors, so check the end state explicitly. Skipped in check mode:
 # nothing was changed.

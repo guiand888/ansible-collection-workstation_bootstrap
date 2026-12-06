@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # openSUSE's unit makes systemd (init_t) create the daemon socket under /var/lib/nix, which is
 # var_lib_t; the policy denies `create`/`unlink` on a sock_file there, so the socket fails with

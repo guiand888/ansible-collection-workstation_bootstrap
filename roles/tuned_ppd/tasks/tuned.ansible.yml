@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Starting tuned makes the daemon create the log directory (a %ghost in the RPM).
 - name: Enable and start tuned

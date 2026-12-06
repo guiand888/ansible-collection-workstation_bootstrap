@@ -141,7 +141,7 @@ ls -la /lib/udev/rules.d/*trezor*
 
 ## License
 
-MIT-0
+AGPL-3.0-only
 
 ## Author Information
 
