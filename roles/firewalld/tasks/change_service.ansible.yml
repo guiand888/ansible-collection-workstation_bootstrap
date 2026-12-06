@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: change_service.ansible.yml, run per entry once its checks passed (loop_var: firewalld_item,
+# firewalld_zone set by apply_service.ansible.yml).
+# The service is added to the permanent configuration, then firewalld is reloaded so the runtime
+# matches. A reload only happens when something was added.
+
+- name: Check whether the service is already allowed permanently
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ firewalld_zone }} --query-service={{ firewalld_item.service }}
+  register: firewalld_permanent
+  changed_when: false
+  failed_when: firewalld_permanent.rc not in [0, 1]
+  check_mode: false
+
+- name: Allow the service permanently
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ firewalld_zone }} --add-service={{ firewalld_item.service }}
+  register: firewalld_added
+  changed_when: true
+  when: firewalld_permanent.rc == 1
+
+- name: Report what a real run would change
+  ansible.builtin.debug:
+    msg: "Would allow {{ firewalld_item.service }} in zone {{ firewalld_zone }} and reload firewalld."
+  when:
+    - ansible_check_mode
+    - firewalld_permanent.rc == 1
+
+- name: Reload firewalld so the runtime matches
+  ansible.builtin.command: firewall-cmd --reload
+  changed_when: true
+  when: firewalld_added is changed  # noqa: no-handler (the runtime check below must see the reload)
+
+- name: Check that the service is allowed now
+  ansible.builtin.command: >-
+    firewall-cmd --zone={{ firewalld_zone }} --query-service={{ firewalld_item.service }}
+  register: firewalld_runtime
+  changed_when: false
+  failed_when: firewalld_runtime.rc not in [0, 1]
+  check_mode: false
+  when: not ansible_check_mode
+
+- name: Assert that the runtime configuration allows the service
+  ansible.builtin.assert:
+    that: firewalld_runtime.rc == 0
+    fail_msg: "{{ firewalld_item.service }} is still not allowed in zone {{ firewalld_zone }} after the reload."
+    success_msg: "Zone {{ firewalld_zone }} allows {{ firewalld_item.service }} ({{ firewalld_item.description | default('') }})."
+  when: not ansible_check_mode

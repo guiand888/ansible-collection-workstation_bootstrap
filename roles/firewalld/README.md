@@ -72,6 +72,7 @@ What This Role Does
 4. Asserts that the runtime configuration now allows the service.
 
 **Important Notes:**
+- **A failed check blocks only its own entry.** The assertion fails visibly, and nothing is changed for that entry; the other entries still run. This holds when the playbook sets `ignore_errors: true`, where the failure only shows up as `ignored` in the recap. If firewalld itself is not enabled and running, no entry is changed.
 - **Exposure:** these ports are open on every network that uses the zone, including cafes and hotels. KDE Connect's protocol authenticates paired devices, but the ports still accept connections from anyone on the network. To limit it, put only your trusted networks in another zone (for example `nmcli connection modify <ssid> connection.zone home`) and set `zone:` on the entry.
 - On Fedora Workstation the default zone is `FedoraWorkstation`, which already allows the unprivileged port range, so the `kdeconnect` entry changes nothing useful there. It is harmless.
 - A reload drops runtime-only changes made with `firewall-cmd` without `--permanent`.
