@@ -1,10 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Child task file: prerequisites.ansible.yml
-# Assertions shared by every entry. All read-only, so they also run in check mode.
+# Assertions shared by every entry. All read-only, so they also run in check mode. The reads are
+# gated on firewalld_running for the same ignore_errors reason as apply_service.ansible.yml.
 
 - name: Gather the service states
   ansible.builtin.service_facts:
+
+- name: Record whether firewalld is enabled and running
+  ansible.builtin.set_fact:
+    firewalld_running: >-
+      {{ ('firewalld.service' in ansible_facts['services'])
+         and (ansible_facts['services']['firewalld.service']['status'] | default('') == 'enabled')
+         and (ansible_facts['services']['firewalld.service']['state'] | default('') == 'running') }}
 
 - name: Assert that firewalld is enabled and running
   ansible.builtin.assert:
@@ -19,24 +27,27 @@
       Install and enable it first: systemctl enable --now firewalld
     quiet: true
 
-- name: Gather the installed packages
-  ansible.builtin.package_facts:
-    manager: auto
+- name: Read the firewalld state
+  when: firewalld_running | bool
+  block:
+    - name: Gather the installed packages
+      ansible.builtin.package_facts:
+        manager: auto
 
-- name: Read the firewalld default zone
-  ansible.builtin.command: firewall-cmd --get-default-zone
-  register: firewalld_default_zone
-  changed_when: false
-  check_mode: false
+    - name: Read the firewalld default zone
+      ansible.builtin.command: firewall-cmd --get-default-zone
+      register: firewalld_default_zone
+      changed_when: false
+      check_mode: false
 
-- name: Read the permanent zones
-  ansible.builtin.command: firewall-cmd --permanent --get-zones
-  register: firewalld_known_zones
-  changed_when: false
-  check_mode: false
+    - name: Read the permanent zones
+      ansible.builtin.command: firewall-cmd --permanent --get-zones
+      register: firewalld_known_zones
+      changed_when: false
+      check_mode: false
 
-- name: Read the known services
-  ansible.builtin.command: firewall-cmd --permanent --get-services
-  register: firewalld_known_services
-  changed_when: false
-  check_mode: false
+    - name: Read the known services
+      ansible.builtin.command: firewall-cmd --permanent --get-services
+      register: firewalld_known_services
+      changed_when: false
+      check_mode: false

@@ -16,6 +16,7 @@
       loop_control:
         loop_var: firewalld_item
         label: "{{ firewalld_item.service }}"
+      when: firewalld_running | bool
 
 - name: Skip the firewalld changes
   ansible.builtin.debug:
