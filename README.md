@@ -40,6 +40,7 @@ ansible-galaxy collection install guiand888.workstation_bootstrap
 ### Flatpak Applications
 - `flatpak` - Install Flatpak applications
 - `flatpak_settings` - Configure Flatpak settings
+- `flatpak_overrides` - Per-user Flatpak overrides (environment variables, filesystem access), e.g. pinning the SSH agent socket for Vorta
 - `firefox_flatpak` - Replace Firefox RPM with Flatpak
 
 ### Applications
