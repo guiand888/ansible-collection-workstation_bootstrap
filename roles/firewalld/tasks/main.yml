@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for firewalld
+
+- name: Allow services through firewalld
+  when:
+    - firewalld_enable | bool
+  become: true
+  block:
+    - name: Verify that firewalld is enabled and running
+      ansible.builtin.include_tasks: prerequisites.ansible.yml
+
+    - name: Allow each listed service
+      ansible.builtin.include_tasks: apply_service.ansible.yml
+      loop: "{{ firewalld_services }}"
+      loop_control:
+        loop_var: firewalld_item
+        label: "{{ firewalld_item.service }}"
+
+- name: Skip the firewalld changes
+  ansible.builtin.debug:
+    msg: "firewalld is disabled (firewalld_enable: false); skipping."
+  when: not (firewalld_enable | bool)

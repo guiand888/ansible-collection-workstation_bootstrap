@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: apply_service.ansible.yml, run once per entry (loop_var: firewalld_item).
+# The service is added to the permanent configuration, then firewalld is reloaded so the runtime
+# matches. A reload only happens when something was added.
+
+- name: Look for the paths that show the software is installed
+  ansible.builtin.stat:
+    path: "{{ firewalld_path }}"
+  loop: "{{ firewalld_item.requires_paths | default([]) }}"
+  loop_control:
+    loop_var: firewalld_path
+  register: firewalld_path_stats
+
+- name: Work out the requirement and the target zone for this entry
+  ansible.builtin.set_fact:
+    firewalld_requirement_declared: >-
+      {{ (firewalld_item.requires_packages | default([]) | length
+          + firewalld_item.requires_paths | default([]) | length) > 0 }}
+    firewalld_requirement_met: >-
+      {{ (firewalld_item.requires_packages | default([])
+            | intersect(ansible_facts['packages'].keys() | list) | length > 0)
+         or (firewalld_path_stats.results | selectattr('stat.exists') | list | length > 0) }}
+    firewalld_zone: "{{ (firewalld_item.zone | default('') | trim) or (firewalld_default_zone.stdout | trim) }}"
+
+- name: Assert that the software behind the service is installed
+  ansible.builtin.assert:
+    that: (not (firewalld_requirement_declared | bool)) or (firewalld_requirement_met | bool)
+    fail_msg: >-
+      {{ firewalld_item.service }}: none of the required software was found. Looked for packages
+      {{ firewalld_item.requires_packages | default([]) }} and paths
+      {{ firewalld_item.requires_paths | default([]) }}.
+      Install it first, or remove the entry from firewalld_services.
+    quiet: true
+
+- name: Assert that firewalld knows the service
+  ansible.builtin.assert:
+    that: firewalld_item.service in firewalld_known_services.stdout.split()
+    fail_msg: >-
+      firewalld has no service '{{ firewalld_item.service }}'
+      ({{ firewalld_known_services.stdout.split() | length }} services known; check the spelling or the firewalld version).
+    quiet: true
+
+- name: Assert that firewalld knows the zone
+  ansible.builtin.assert:
+    that: firewalld_zone in firewalld_known_zones.stdout.split()
+    fail_msg: "firewalld has no zone '{{ firewalld_zone }}' (known zones: {{ firewalld_known_zones.stdout }})."
+    quiet: true
+
+- name: Check whether the service is already allowed permanently
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ firewalld_zone }} --query-service={{ firewalld_item.service }}
+  register: firewalld_permanent
+  changed_when: false
+  failed_when: firewalld_permanent.rc not in [0, 1]
+  check_mode: false
+
+- name: Allow the service permanently
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ firewalld_zone }} --add-service={{ firewalld_item.service }}
+  register: firewalld_added
+  changed_when: true
+  when: firewalld_permanent.rc == 1
+
+- name: Report what a real run would change
+  ansible.builtin.debug:
+    msg: "Would allow {{ firewalld_item.service }} in zone {{ firewalld_zone }} and reload firewalld."
+  when:
+    - ansible_check_mode
+    - firewalld_permanent.rc == 1
+
+- name: Reload firewalld so the runtime matches
+  ansible.builtin.command: firewall-cmd --reload
+  changed_when: true
+  when: firewalld_added is changed  # noqa: no-handler (the runtime check below must see the reload)
+
+- name: Check that the service is allowed now
+  ansible.builtin.command: >-
+    firewall-cmd --zone={{ firewalld_zone }} --query-service={{ firewalld_item.service }}
+  register: firewalld_runtime
+  changed_when: false
+  failed_when: firewalld_runtime.rc not in [0, 1]
+  check_mode: false
+  when: not ansible_check_mode
+
+- name: Assert that the runtime configuration allows the service
+  ansible.builtin.assert:
+    that: firewalld_runtime.rc == 0
+    fail_msg: "{{ firewalld_item.service }} is still not allowed in zone {{ firewalld_zone }} after the reload."
+    success_msg: "Zone {{ firewalld_zone }} allows {{ firewalld_item.service }} ({{ firewalld_item.description | default('') }})."
+  when: not ansible_check_mode

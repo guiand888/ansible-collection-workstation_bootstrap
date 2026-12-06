@@ -24,6 +24,7 @@ ansible-galaxy collection install guiand888.workstation_bootstrap
 - `keyboard_config` - Set keyboard layout
 - `user_environment` - Login shell and home directory layout for named users
 - `sudo_targetpw` - Let named users authenticate to sudo with their own password or fingerprint (openSUSE Tumbleweed)
+- `firewalld` - Allow selected firewalld services permanently in the default zone (KDE Connect for GSConnect, mDNS for Avahi), asserting that firewalld and the software behind each service are present
 
 ### Hardware Support
 - `s3_deep_sleep` - Persist S3 deep sleep (`mem_sleep_default=deep`) on the kernel command line, on Fedora and openSUSE Tumbleweed

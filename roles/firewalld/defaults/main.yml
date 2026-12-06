@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for firewalld
+
+# firewalld_enable: Whether to allow the services listed in firewalld_services
+firewalld_enable: true
+
+# firewalld_services: firewalld services to allow permanently, one entry each.
+#   service           firewalld service name (required), see `firewall-cmd --get-services`
+#   zone              zone name; empty or omitted means firewalld's default zone, resolved at run time
+#   requires_packages optional; any one of these RPMs installed satisfies the requirement
+#   requires_paths    optional; any one of these paths existing satisfies the requirement
+#   description       free text
+# An entry that lists neither requires_packages nor requires_paths has no requirement. When it lists
+# some and none is found, the role FAILS (it does not skip): the service is only worth opening when
+# the software that listens on it is there.
+firewalld_services:
+  # GSConnect (GNOME Shell extension) and the KDE Connect daemon. The extension is an RPM on Fedora and a
+  # per-user extension elsewhere (~/.local/share/gnome-shell/extensions). The per-user path uses the HOME of
+  # the user who runs ansible; under `su -` that is /root, so override requires_paths in that case.
+  - service: kdeconnect
+    zone: ""
+    requires_packages:
+      - gnome-shell-extension-gsconnect
+      - kdeconnect-kde
+      - kdeconnect
+    requires_paths:
+      - /usr/share/gnome-shell/extensions/gsconnect@andyholmes.github.io
+      - "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/share/gnome-shell/extensions/gsconnect@andyholmes.github.io"
+    description: "GSConnect / KDE Connect (1714-1764 tcp/udp)"
+
+  # Avahi answers mDNS queries with multicast, which connection tracking does not match to the query.
+  - service: mdns
+    zone: ""
+    requires_packages:
+      - avahi
+    requires_paths:
+      - /usr/sbin/avahi-daemon
+    description: "mDNS/DNS-SD (5353/udp): Avahi discovery of printers, Chromecast, AirPlay"

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+galaxy_info:
+  author: Guillaume Andre (@guiand888)
+  description: Allow selected services (KDE Connect, mDNS) through firewalld in the default zone, with presence assertions
+  company: personal
+
+  license: AGPL-3.0-only
+
+  min_ansible_version: "2.12"
+
+  platforms:
+    - name: Fedora
+      versions:
+        - all
+    - name: opensuse
+      versions:
+        - all
+
+  galaxy_tags:
+    - firewalld
+    - firewall
+    - kdeconnect
+    - gsconnect
+    - mdns
+
+dependencies: []
