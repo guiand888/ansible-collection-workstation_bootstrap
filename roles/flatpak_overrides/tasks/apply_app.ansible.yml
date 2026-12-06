@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: apply_app.ansible.yml
+# Applies the overrides of one application (flatpak_overrides_item). Idempotent: the
+# current override is read first and `flatpak override` runs only for what is missing.
+#
+# The assert below does not stop the run when the caller sets ignore_errors, so the
+# apply tasks are gated on the installed check, never on the assert having passed.
+
+- name: "{{ flatpak_overrides_item.app }}: check that the Flatpak is installed"
+  ansible.builtin.command:
+    argv:
+      - flatpak
+      - info
+      - "{{ flatpak_overrides_item.app }}"
+  register: flatpak_overrides_info
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "{{ flatpak_overrides_item.app }}: assert that the Flatpak is installed"
+  ansible.builtin.assert:
+    that:
+      - flatpak_overrides_info.rc == 0
+    fail_msg: >-
+      An override is requested for {{ flatpak_overrides_item.app }} but it is not installed
+      (flatpak info rc={{ flatpak_overrides_info.rc }}). Add it to flatpak_packages_to_install;
+      no override is applied.
+    quiet: true
+
+- name: "{{ flatpak_overrides_item.app }}: apply the missing overrides"
+  when: flatpak_overrides_info.rc == 0
+  block:
+    - name: "{{ flatpak_overrides_item.app }}: read the current override"
+      ansible.builtin.include_tasks: read_override.ansible.yml
+
+    - name: "{{ flatpak_overrides_item.app }}: report the overrides that would be applied"
+      ansible.builtin.debug:
+        msg: >-
+          Would add env {{ flatpak_overrides_missing_env }} and filesystems
+          {{ flatpak_overrides_missing_fs }} to {{ flatpak_overrides_item.app }}.
+      when:
+        - ansible_check_mode
+        - (flatpak_overrides_missing_env | length) + (flatpak_overrides_missing_fs | length) > 0
+
+    - name: "{{ flatpak_overrides_item.app }}: add the missing overrides"
+      ansible.builtin.command:
+        argv: >-
+          {{ ['flatpak', 'override', '--user']
+             + (flatpak_overrides_missing_env | map('regex_replace', '^', '--env=') | list)
+             + (flatpak_overrides_missing_fs | map('regex_replace', '^', '--filesystem=') | list)
+             + [flatpak_overrides_item.app] }}
+      register: flatpak_overrides_apply
+      changed_when: true
+      when: (flatpak_overrides_missing_env | length) + (flatpak_overrides_missing_fs | length) > 0
+
+    - name: "{{ flatpak_overrides_item.app }}: verify the overrides landed"
+      when:
+        - flatpak_overrides_apply is defined
+        - flatpak_overrides_apply is not skipped
+      block:
+        - name: "{{ flatpak_overrides_item.app }}: re-read the override"
+          ansible.builtin.include_tasks: read_override.ansible.yml
+
+        - name: "{{ flatpak_overrides_item.app }}: assert that every requested entry is present"
+          ansible.builtin.assert:
+            that:
+              - flatpak_overrides_missing_env | length == 0
+              - flatpak_overrides_missing_fs | length == 0
+            fail_msg: >-
+              {{ flatpak_overrides_item.app }} is still missing env {{ flatpak_overrides_missing_env }}
+              and filesystems {{ flatpak_overrides_missing_fs }} after flatpak override.
+            quiet: true
+
+        - name: "{{ flatpak_overrides_item.app }}: remind to relaunch the application"
+          ansible.builtin.debug:
+            msg: >-
+              Quit and relaunch {{ flatpak_overrides_item.app }}: a running instance keeps the
+              environment and sandbox it was started with.

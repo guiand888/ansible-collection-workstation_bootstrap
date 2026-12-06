@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for flatpak_overrides
+
+# Per-user overrides live in ~/.local/share/flatpak/overrides, so every task runs
+# as the invoking user (become: false), like the flatpak role does.
+- name: Apply per-user Flatpak overrides
+  when:
+    - flatpak_overrides_enable | bool
+  become: false
+  block:
+    # Not gated on flatpak_overrides_apps: referencing that list templates
+    # flatpak_overrides_xdg_run, which this include defines.
+    - name: Include tasks to resolve the user runtime directory
+      ansible.builtin.include_tasks: prerequisites.ansible.yml
+
+    - name: Include tasks to override each application
+      ansible.builtin.include_tasks: apply_app.ansible.yml
+      loop: "{{ flatpak_overrides_apps }}"
+      loop_control:
+        loop_var: flatpak_overrides_item
+        label: "{{ flatpak_overrides_item.app }}"
+      when: (flatpak_overrides_uid.stdout | trim) != '0'
+
+- name: Skip the Flatpak overrides
+  ansible.builtin.debug:
+    msg: "flatpak_overrides is disabled (flatpak_overrides_enable: false); skipping."
+  when: not (flatpak_overrides_enable | bool)

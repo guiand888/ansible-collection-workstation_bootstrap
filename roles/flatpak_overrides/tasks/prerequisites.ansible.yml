@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: prerequisites.ansible.yml
+# Resolves /run/user/<uid> for the user running the play. `id -u` is used instead of
+# ansible_facts['user_uid']: facts gathered under a play-level `become: true` describe root.
+
+- name: Read the numeric id of the user running the play
+  ansible.builtin.command:
+    cmd: id -u
+  register: flatpak_overrides_uid
+  changed_when: false
+  check_mode: false
+
+- name: Assert the play does not run as root
+  ansible.builtin.assert:
+    that:
+      - (flatpak_overrides_uid.stdout | trim) != '0'
+    fail_msg: >-
+      flatpak_overrides must run as the desktop user: per-user overrides would land in
+      root's home and never reach the application. Start the playbook as that user
+      (not through su -); no override is applied.
+    quiet: true
+
+- name: Resolve the user runtime directory
+  ansible.builtin.set_fact:
+    flatpak_overrides_xdg_run: "/run/user/{{ flatpak_overrides_uid.stdout | trim }}"

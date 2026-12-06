@@ -58,6 +58,7 @@
             - ffmpeg_full
             - firefox_flatpak
             - flatpak
+            - flatpak_overrides
             - flatpak_settings
             - gnome_extensions
             - hostname_config
@@ -192,6 +193,16 @@
             name: guiand888.workstation_bootstrap.flatpak_settings
           tags:
             - config
+
+        - name: Configure Flatpak overrides
+          ansible.builtin.include_role:
+            name: guiand888.workstation_bootstrap.flatpak_overrides
+            apply:
+              tags:
+                - flatpak
+                - overrides
+          tags:
+            - overrides
 
         - name: Replace Firefox RPM with Flatpak
           ansible.builtin.include_role:

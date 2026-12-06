@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: read_override.ansible.yml
+# Reads the current per-user override of flatpak_overrides_item.app and computes what is
+# still missing compared to the requested env and filesystems. Included before applying
+# (what to add) and after (proof that everything landed).
+
+- name: "{{ flatpak_overrides_item.app }}: read the current per-user override"
+  ansible.builtin.command:
+    argv:
+      - flatpak
+      - override
+      - --user
+      - --show
+      - "{{ flatpak_overrides_item.app }}"
+  register: flatpak_overrides_show
+  changed_when: false
+  check_mode: false
+
+- name: "{{ flatpak_overrides_item.app }}: work out the missing entries"
+  ansible.builtin.set_fact:
+    flatpak_overrides_missing_env: >-
+      {{ (flatpak_overrides_item.env | default({}) | dict2items | map(attribute='key')
+          | zip(flatpak_overrides_item.env | default({}) | dict2items | map(attribute='value'))
+          | map('join', '=') | list)
+         | difference(flatpak_overrides_show.stdout_lines) }}
+    flatpak_overrides_missing_fs: >-
+      {{ (flatpak_overrides_item.filesystems | default([]))
+         | difference((flatpak_overrides_show.stdout_lines | select('match', '^filesystems=') | list + ['filesystems='])
+                      | first | regex_replace('^filesystems=', '') | split(';')) }}

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for flatpak_overrides
+
+# flatpak_overrides_enable: Whether to apply per-user Flatpak overrides
+flatpak_overrides_enable: true
+
+# flatpak_overrides_apps: Applications to override, each an installed Flatpak. Empty by default.
+# Each item takes:
+#   app:         Flatpak application id (required); it must already be installed
+#   env:         dict of environment variables to pin in the sandbox (optional)
+#   filesystems: list of --filesystem entries to add, written as `flatpak override` prints
+#                them, e.g. "xdg-run/gcr" or "xdg-config/foo:ro" (optional)
+#
+# Values may use `flatpak_overrides_xdg_run`, the invoking user's /run/user/<uid>
+# directory, resolved by this role at run time:
+#
+# flatpak_overrides_apps:
+#   - app: com.borgbase.Vorta
+#     env:
+#       SSH_AUTH_SOCK: "{{ flatpak_overrides_xdg_run }}/gcr/ssh"
+#     filesystems:
+#       - xdg-run/gcr
+flatpak_overrides_apps: []
