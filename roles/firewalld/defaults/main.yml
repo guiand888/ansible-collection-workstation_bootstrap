@@ -5,15 +5,22 @@
 # firewalld_enable: Whether to allow the services listed in firewalld_services
 firewalld_enable: true
 
+# firewalld_on_missing: What an entry does when none of its required software is installed.
+#   skip (default): leave the service closed and say so; the run stays clean.
+#   fail: raise an assertion error naming what was looked for.
+firewalld_on_missing: skip
+
 # firewalld_services: firewalld services to allow permanently, one entry each.
 #   service           firewalld service name (required), see `firewall-cmd --get-services`
 #   zone              zone name; empty or omitted means firewalld's default zone, resolved at run time
 #   requires_packages optional; any one of these RPMs installed satisfies the requirement
 #   requires_paths    optional; any one of these paths existing satisfies the requirement
+#   on_missing        optional, skip or fail; defaults to firewalld_on_missing
 #   description       free text
 # An entry that lists neither requires_packages nor requires_paths has no requirement. When it lists
-# some and none is found, the role FAILS (it does not skip): the service is only worth opening when
-# the software that listens on it is there.
+# some and none is found, the entry is left closed: on_missing skip reports it with a debug message,
+# on_missing fail raises an assertion error. Either way nothing is changed for that entry, even when
+# the playbook sets ignore_errors, and the other entries still run.
 firewalld_services:
   # GSConnect (GNOME Shell extension) and the KDE Connect daemon. The extension is an RPM on Fedora and a
   # per-user extension elsewhere (~/.local/share/gnome-shell/extensions). The per-user path uses the HOME of
