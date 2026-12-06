@@ -63,4 +63,4 @@ Example Playbook
 License
 -------
 
-MIT-0.
+AGPL-3.0-only

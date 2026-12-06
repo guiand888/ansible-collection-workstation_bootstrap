@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 # Child task file: prerequisites.ansible.yml
 # The role needs a btrfs subvolume to act on and one snapper config file per
 # entry of snapper_qgroup_disable_configs. Failing fast here beats a half-

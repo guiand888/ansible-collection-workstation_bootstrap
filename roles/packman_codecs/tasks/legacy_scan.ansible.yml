@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Sets packman_codecs_legacy_lines ("name<TAB>version<TAB>vendor" of every installed package whose
 # vendor matches packman_codecs_legacy_vendor_regex) and packman_codecs_legacy_names.

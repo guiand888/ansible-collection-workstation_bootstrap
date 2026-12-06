@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Child task file: prerequisites.ansible.yml
 # /proc/acpi/wakeup is the kernel interface for per-device ACPI wake sources.

@@ -1,10 +1,10 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 galaxy_info:
   author: Guillaume Andre (@guiand888)
   description: Disable the ACPI lid switch as a wake source to stop phantom-lid instant wakes from suspend
   company: personal
 
-  license: MIT-0
+  license: AGPL-3.0-only
 
   min_ansible_version: "2.12"
 

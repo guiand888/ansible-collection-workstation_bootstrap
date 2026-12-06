@@ -56,7 +56,7 @@ See `defaults/main.yml` for the full documented list. Defaults mirror the refere
 
 ## License
 
-GPL-3.0-or-later
+AGPL-3.0-only
 
 ## Author
 

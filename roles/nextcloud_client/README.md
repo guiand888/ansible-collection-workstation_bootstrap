@@ -193,7 +193,7 @@ rm -f ~/.nextcloud_paused_by_monitor
 
 ## License
 
-MIT-0
+AGPL-3.0-only
 
 ## Author Information
 

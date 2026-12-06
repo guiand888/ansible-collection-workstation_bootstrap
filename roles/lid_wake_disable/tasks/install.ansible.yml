@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Child task file: install.ansible.yml
 # The runtime write to /proc/acpi/wakeup does not survive a reboot, and the EC

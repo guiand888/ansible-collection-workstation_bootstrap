@@ -63,7 +63,7 @@ To use this role, define the `gnome_extensions_extensions_to_install` variable i
 
 ## License
 
-GPL-3.0-or-later
+AGPL-3.0-only
 
 ## Author
 

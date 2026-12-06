@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # handlers file for s3_deep_sleep
 # Fedora needs no handler: grubby rewrites the boot entries in place.

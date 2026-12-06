@@ -53,7 +53,7 @@ See `defaults/main.yml`.
 
 ## License
 
-GPL-3.0-or-later
+AGPL-3.0-only
 
 ## Author
 

@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # Workstation Bootstrap Collection - Environment Variables Template
 # This file contains all possible variables for the guiand888.workstation_bootstrap collection

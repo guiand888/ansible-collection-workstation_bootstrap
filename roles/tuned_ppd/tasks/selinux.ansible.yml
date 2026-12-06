@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # The directory is created by the daemon at runtime as var_log_t, while the policy expects
 # /var/log/tuned(/.*)? to be tuned_log_t. tuned_ppd_t may only create files in a tuned_log_t directory.

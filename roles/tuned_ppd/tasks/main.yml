@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 ---
 # tasks file for tuned_ppd
 # The order matters: tuned creates the log directory, SELinux must label it, and only then may

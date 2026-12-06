@@ -1,4 +1,4 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: AGPL-3.0-only
 # Child task file: takeover.ansible.yml
 # A distro package is removed only when a user's Nix profile already provides the same tool.
 # Checking the profile binary on disk (instead of PATH) keeps the decision independent of
