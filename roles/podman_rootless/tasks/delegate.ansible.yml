@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# User managers started before this drop-in keep their old delegation until they restart (log out and in, or reboot).
+- name: Create the user@.service drop-in directory
+  ansible.builtin.file:
+    path: "{{ podman_rootless_dropin_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Delegate the cgroup controllers to user managers
+  ansible.builtin.template:
+    src: delegate.conf.j2
+    dest: "{{ podman_rootless_dropin_dir }}/delegate.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd

@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for podman_rootless
+
+- name: Prepare rootless Podman
+  when:
+    - podman_rootless_enable | bool
+    - podman_rootless_users | length > 0
+  become: true
+  block:
+    - name: Include tasks to validate the host
+      ansible.builtin.include_tasks: validate.ansible.yml
+
+    - name: Include tasks to delegate the cgroup controllers
+      ansible.builtin.include_tasks: delegate.ansible.yml
+
+    - name: Include tasks to enable the Podman API socket
+      ansible.builtin.include_tasks: socket.ansible.yml
+
+    - name: Include tasks to enable lingering
+      ansible.builtin.include_tasks: linger.ansible.yml
+      when: podman_rootless_linger | bool
+
+- name: Nothing to configure
+  ansible.builtin.debug:
+    msg: "podman_rootless_users is empty: list the users that run rootless containers."
+  when:
+    - podman_rootless_enable | bool
+    - podman_rootless_users | length == 0

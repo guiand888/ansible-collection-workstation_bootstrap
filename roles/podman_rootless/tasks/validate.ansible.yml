@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Check that the Podman user socket unit is installed
+  ansible.builtin.stat:
+    path: /usr/lib/systemd/user/podman.socket
+  register: podman_rootless_socket_unit
+
+- name: Assert Podman is installed
+  ansible.builtin.assert:
+    that: podman_rootless_socket_unit.stat.exists
+    fail_msg: "/usr/lib/systemd/user/podman.socket not found: install podman before this role."
+
+- name: Read the subordinate id files
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  loop:
+    - /etc/subuid
+    - /etc/subgid
+  register: podman_rootless_subids
+
+- name: Assert every user owns subordinate uids and gids
+  ansible.builtin.assert:
+    that:
+      - (podman_rootless_subids.results[0].content | b64decode) is search('(?m)^' ~ item ~ ':')
+      - (podman_rootless_subids.results[1].content | b64decode) is search('(?m)^' ~ item ~ ':')
+    fail_msg: >-
+      {{ item }} has no entry in /etc/subuid or /etc/subgid, so rootless containers cannot map ids.
+      useradd allocates them when it creates the account; add them with usermod --add-subuids and --add-subgids otherwise.
+  loop: "{{ podman_rootless_users }}"
