@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# Child task file: verify_pam.ansible.yml
+# Read-only: PAM belongs to the fingerprint driver install, so this only warns. `pam-config -q
+# --fprintd` is no use here, as it exits 0 whether or not the module is configured.
+
+# A file in /etc/pam.d replaces the vendor file of the same name in /usr/lib/pam.d.
+- name: Look for the PAM files
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /etc/pam.d/sudo
+    - /usr/lib/pam.d/sudo
+    - /etc/pam.d/sudo-i
+    - /usr/lib/pam.d/sudo-i
+    - /etc/pam.d/common-auth
+    - /usr/lib/pam.d/common-auth
+    - /usr/lib/pam.d/gdm-fingerprint
+  register: sudo_targetpw_pam_stat
+
+- name: Read the PAM files
+  ansible.builtin.slurp:
+    src: "{{ item.item }}"
+  loop: "{{ sudo_targetpw_pam_stat.results | selectattr('stat.exists') | list }}"
+  loop_control:
+    label: "{{ item.item }}"
+  register: sudo_targetpw_pam_files
+
+# Matched line by line: every PAM file starts with a comment, so a whole-file "^" would never match.
+- name: Note which PAM files call pam_fprintd or include common-auth
+  ansible.builtin.set_fact:
+    sudo_targetpw_pam_scan: >-
+      {%- set ns = namespace(files={}) -%}
+      {%- for f in sudo_targetpw_pam_files.results -%}
+      {%- set lines = (f.content | b64decode).splitlines() -%}
+      {%- set found = {'fprintd': lines | select('match', sudo_targetpw_fprintd_line) | list | length > 0,
+                       'common': lines | select('match', sudo_targetpw_common_line) | list | length > 0} -%}
+      {%- set ns.files = ns.files | combine({f.item.item: found}) -%}
+      {%- endfor -%}
+      {{ ns.files | to_json }}
+  vars:
+    sudo_targetpw_fprintd_line: '\s*-?auth\s[^#]*pam_fprintd'
+    sudo_targetpw_common_line: '\s*-?auth\s+(include|substack)\s+common-auth\b'
+
+- name: Work out which sudo services lack pam_fprintd
+  ansible.builtin.set_fact:
+    sudo_targetpw_pam_in_common: "{{ (sudo_targetpw_pam_scan | from_json).get(sudo_targetpw_common_auth, {}).get('fprintd', false) }}"
+    sudo_targetpw_pam_missing: >-
+      {%- set scan = sudo_targetpw_pam_scan | from_json -%}
+      {%- set common = scan.get(sudo_targetpw_common_auth, {}).get('fprintd', false) -%}
+      {%- set ns = namespace(missing=[]) -%}
+      {%- for svc in ['sudo', 'sudo-i'] -%}
+      {%- set path = '/etc/pam.d/' ~ svc if ('/etc/pam.d/' ~ svc) in scan else '/usr/lib/pam.d/' ~ svc -%}
+      {%- if path in scan and not (scan[path].fprintd or (scan[path].common and common)) -%}
+      {%- set ns.missing = ns.missing + [svc] -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ ns.missing | to_json }}
+  vars:
+    sudo_targetpw_common_auth: >-
+      {{ '/etc/pam.d/common-auth' if '/etc/pam.d/common-auth' in (sudo_targetpw_pam_scan | from_json)
+         else '/usr/lib/pam.d/common-auth' }}
+
+- name: Warn when sudo does not call pam_fprintd
+  ansible.builtin.debug:
+    msg: >-
+      pam_fprintd is not active for {{ sudo_targetpw_pam_missing | from_json | join(', ') }}: no
+      fingerprint is offered there. Add "{{ sudo_targetpw_pam_hint }}" above the common-auth include
+      in /etc/pam.d/<service> (copy it from /usr/lib/pam.d first if it does not exist). Do not use
+      `pam-config -a --fprintd`: it adds the module to common-auth, which delays GDM password logins.
+  when: sudo_targetpw_pam_missing | from_json | length > 0
+
+- name: Warn when pam_fprintd sits in common-auth on a GDM system
+  ansible.builtin.debug:
+    msg: >-
+      pam_fprintd is in common-auth, which delays GDM password logins. First make sure
+      /etc/pam.d/sudo, sudo-i and polkit-1 each have their own "{{ sudo_targetpw_pam_hint }}" line,
+      then remove it from common-auth with `pam-config -d --fprintd`.
+  when:
+    - sudo_targetpw_pam_in_common | bool
+    - "'/usr/lib/pam.d/gdm-fingerprint' in (sudo_targetpw_pam_scan | from_json)"

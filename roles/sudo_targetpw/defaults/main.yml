@@ -21,6 +21,7 @@ sudo_targetpw_dropin: 10-fingerprint
 # sudo_targetpw_visudo: visudo binary used to validate the drop-in before it is installed
 sudo_targetpw_visudo: /usr/sbin/visudo
 
-# sudo_targetpw_check_pam_fprintd: Warn (never change anything) when pam_fprintd is not enabled.
-# PAM itself is owned by the fingerprint driver install (`pam-config -a --fprintd`).
+# sudo_targetpw_check_pam_fprintd: Warn (never change anything) when sudo's PAM stack does not call
+# pam_fprintd, or when pam_fprintd sits in common-auth on a GDM system. PAM itself is owned by the
+# fingerprint driver install.
 sudo_targetpw_check_pam_fprintd: true

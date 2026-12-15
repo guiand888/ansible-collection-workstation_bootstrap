@@ -10,14 +10,15 @@ Tumbleweed's `/usr/etc/sudoers` sets `Defaults targetpw`, so `sudo` asks for the
 
 - openSUSE Tumbleweed; other systems are skipped with a message.
 - Root privileges.
-- For the fingerprint prompt itself: an enrolled finger (`fprintd-enroll`) and `pam_fprintd` enabled. The fingerprint driver install does the latter; this role only warns when it is missing.
+- For the fingerprint prompt itself: an enrolled finger (`fprintd-enroll`) and `pam_fprintd` in the PAM stack of `sudo`. Setting that up belongs to the fingerprint driver install; this role only warns. Keep it out of `common-auth` on GDM systems (so no `pam-config -a --fprintd`): it delays password logins.
 
 ## What it does
 
 1. Validates `sudo_targetpw_users` (login names only, they must exist) and the drop-in file name.
 2. Writes `/etc/sudoers.d/<sudo_targetpw_dropin>` (`root:root`, `0440`) with one `Defaults:<user> !targetpw` line per user. `visudo -csf` validates the file before it is installed.
 3. Warns when a `NOPASSWD` rule exists anywhere in `/etc/sudoers.d`: it short-circuits `sudo` before PAM, so no prompt of any kind appears. The role does not remove it.
-4. Asserts `sudo -l -U <user>` reports `!targetpw` (not in check mode), and warns when `pam-config -q --fprintd` fails.
+4. Asserts `sudo -l -U <user>` reports `!targetpw` (not in check mode).
+5. Reads the PAM files of `sudo` and `sudo -i` and warns when one does not reach `pam_fprintd`, or when `pam_fprintd` is in `common-auth` and GDM is installed. Nothing is changed.
 
 The override is deliberately per named user. Never make it global: the stock `ALL ALL=(ALL) ALL` rule is only safe together with `targetpw`.
 

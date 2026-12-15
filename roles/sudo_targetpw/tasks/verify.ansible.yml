@@ -37,19 +37,8 @@
   loop_control:
     label: "{{ item.item }}"
 
-- name: Check whether pam_fprintd is enabled
-  ansible.builtin.command:
-    argv: [pam-config, -q, --fprintd]
-  register: sudo_targetpw_pam
-  changed_when: false
-  failed_when: false
+- name: Include tasks to check the PAM stack of sudo
+  ansible.builtin.include_tasks: verify_pam.ansible.yml
   when: sudo_targetpw_check_pam_fprintd | bool
-
-- name: Warn when pam_fprintd is not enabled
-  ansible.builtin.debug:
-    msg: >-
-      pam_fprintd is not enabled (pam-config -q --fprintd failed): sudo will ask for the user's
-      password, not a fingerprint. The fingerprint driver install normally runs `pam-config -a --fprintd`.
-  when:
-    - sudo_targetpw_check_pam_fprintd | bool
-    - sudo_targetpw_pam.rc | default(0) != 0
+  vars:
+    sudo_targetpw_pam_hint: auth sufficient pam_fprintd.so max-tries=1 timeout=10
