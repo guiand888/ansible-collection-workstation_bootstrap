@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Test podman_rootless
+  hosts: localhost
+  remote_user: root
+  roles:
+    - role: podman_rootless
+      podman_rootless_users: [testuser]

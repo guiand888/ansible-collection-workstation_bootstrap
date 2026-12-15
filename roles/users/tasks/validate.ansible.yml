@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Read the passwd database
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Read /etc/shells
+  ansible.builtin.slurp:
+    src: /etc/shells
+  register: users_shells_file
+
+# An existing account is never renumbered: usermod -u would chown the home directory and leave
+# files elsewhere owned by the old uid.
+- name: Check the account definitions
+  ansible.builtin.assert:
+    that:
+      - item.name is defined
+      - item.shell is not defined or item.shell in users_shell_list
+      - item.uid is not defined or item.name not in getent_passwd or (getent_passwd[item.name][1] | int) == (item.uid | int)
+    fail_msg: >-
+      Invalid account {{ item.name | default('(no name)') }}: it needs a name, a shell listed in /etc/shells
+      (install the shell package first), and a uid equal to the existing one if the account already exists.
+  loop: "{{ users_accounts }}"
+  loop_control:
+    label: "{{ item.name | default('(no name)') }}"
+  vars:
+    users_shell_list: "{{ (users_shells_file.content | b64decode).splitlines() }}"

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# handlers file for podman_rootless
+
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  become: true

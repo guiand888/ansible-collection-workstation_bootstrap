@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Create or adjust the accounts
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    uid: "{{ item.uid | default(omit) }}"
+    shell: "{{ item.shell | default(omit) }}"
+    groups: "{{ item.groups | default(omit) }}"
+    # append requires groups, so only set it when the account lists some
+    append: "{{ item.groups is defined }}"
+    create_home: true
+    state: present
+  loop: "{{ users_accounts }}"
+  loop_control:
+    label: "{{ item.name }}"

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Enable lingering for the users
+  ansible.builtin.command:
+    cmd: "loginctl enable-linger {{ item }}"
+    creates: "/var/lib/systemd/linger/{{ item }}"
+  loop: "{{ podman_rootless_users }}"

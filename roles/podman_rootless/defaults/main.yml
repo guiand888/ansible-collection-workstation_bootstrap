@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for podman_rootless
+# Prepares the host so named users can run rootless Podman with resource limits. It does not install podman.
+
+# podman_rootless_enable: Whether to run this role at all
+podman_rootless_enable: true
+
+# podman_rootless_users: Users that run rootless containers. Each must exist and own entries in /etc/subuid
+# and /etc/subgid, which useradd allocates on creation. The playbook usually runs under `become`, so the
+# invoking user cannot be detected: list them.
+podman_rootless_users: []
+
+# podman_rootless_controllers: Cgroup v2 controllers delegated to every user manager. systemd delegates
+# memory and pids by default; cpu, cpuset and io are what `podman run --cpus` and friends need.
+podman_rootless_controllers: cpu cpuset io memory pids
+
+# podman_rootless_dropin_dir: Drop-in directory for the user@.service template unit
+podman_rootless_dropin_dir: /etc/systemd/system/user@.service.d
+
+# podman_rootless_linger: Keep each user's manager (and its containers) running after the last logout
+podman_rootless_linger: false

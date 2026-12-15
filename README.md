@@ -1,6 +1,6 @@
 # Ansible Collection: guiand888.workstation_bootstrap
 
-Ansible collection for bootstrapping Fedora and openSUSE Tumbleweed workstations with system optimizations, package management, and hardware support.
+Ansible collection for bootstrapping Fedora and openSUSE Tumbleweed workstations and headless dev hosts with system optimizations, package management, and hardware support.
 
 ## Installation
 
@@ -10,7 +10,7 @@ ansible-galaxy collection install guiand888.workstation_bootstrap
 
 ## Requirements
 
-- Ansible >= 2.9
+- Ansible >= 2.9, with the `ansible.posix` collection (installed as a dependency)
 - Fedora or openSUSE Tumbleweed target system
 - sudo privileges
 
@@ -22,7 +22,9 @@ ansible-galaxy collection install guiand888.workstation_bootstrap
 - `hostname_config` - Set system hostname
 - `timezone_config` - Configure system timezone
 - `keyboard_config` - Set keyboard layout
+- `users` - Create accounts with a fixed uid, login shell and groups
 - `user_environment` - Login shell and home directory layout for named users
+- `sysctl_config` - Persist and apply kernel parameters through a `sysctl.d` drop-in
 - `sudo_targetpw` - Let named users authenticate to sudo with their own password or fingerprint (openSUSE Tumbleweed)
 - `firewalld` - Allow selected firewalld services permanently in the default zone (KDE Connect for GSConnect, mDNS for Avahi), asserting that firewalld and the software behind each service are present
 
@@ -51,8 +53,10 @@ ansible-galaxy collection install guiand888.workstation_bootstrap
 
 ### Developer Tooling
 - `nix` - Distro-packaged multi-user Nix daemon (Fedora, openSUSE Tumbleweed)
+- `podman_rootless` - Cgroup controller delegation and the Podman API socket for rootless users
 
 ### Service Management
+- `earlyoom` - Install and configure the earlyoom out-of-memory daemon
 - `service_management` - Manage systemd services
 - `tuned_ppd` - GNOME power profiles through tuned-ppd, with the SELinux log-directory label fix (openSUSE Tumbleweed)
 

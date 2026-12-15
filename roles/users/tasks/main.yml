@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for users
+
+- name: Configure user accounts
+  when:
+    - users_enable | bool
+    - users_accounts | length > 0
+  become: true
+  block:
+    - name: Include tasks to validate the role variables
+      ansible.builtin.include_tasks: validate.ansible.yml
+
+    - name: Include tasks to create the accounts
+      ansible.builtin.include_tasks: accounts.ansible.yml
+
+    - name: Include tasks to check the resulting state
+      ansible.builtin.include_tasks: verify.ansible.yml
+
+- name: Nothing to configure
+  ansible.builtin.debug:
+    msg: "users_accounts is empty: list the accounts to create."
+  when:
+    - users_enable | bool
+    - users_accounts | length == 0

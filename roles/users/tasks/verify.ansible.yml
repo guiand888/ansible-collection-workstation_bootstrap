@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Read the passwd database again
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Check the accounts match their definition
+  ansible.builtin.assert:
+    that:
+      - item.name in getent_passwd
+      - item.uid is not defined or (getent_passwd[item.name][1] | int) == (item.uid | int)
+      - item.shell is not defined or getent_passwd[item.name][5] == item.shell
+    fail_msg: "Account {{ item.name }} does not match its definition."
+  loop: "{{ users_accounts }}"
+  loop_control:
+    label: "{{ item.name }}"

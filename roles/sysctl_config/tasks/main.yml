@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for sysctl_config
+
+- name: Configure kernel parameters
+  when:
+    - sysctl_config_enable | bool
+    - sysctl_config_settings | length > 0
+  become: true
+  block:
+    - name: Include tasks to apply the parameters
+      ansible.builtin.include_tasks: apply.ansible.yml
+
+- name: Nothing to configure
+  ansible.builtin.debug:
+    msg: "sysctl_config_settings is empty: list the parameters to set."
+  when:
+    - sysctl_config_enable | bool
+    - sysctl_config_settings | length == 0

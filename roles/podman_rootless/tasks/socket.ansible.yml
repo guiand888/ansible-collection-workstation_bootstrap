@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# --global enables the user unit for every user without needing their session, so it works from root.
+- name: Enable the Podman API socket for all users
+  ansible.builtin.systemd_service:
+    name: podman.socket
+    scope: global
+    enabled: true
