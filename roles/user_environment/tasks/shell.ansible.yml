@@ -28,10 +28,17 @@
   loop_control:
     label: "{{ item.item.name }}: {{ item.item.shell }}"
 
+# The assertion above only reports: a playbook may set ignore_errors, so this task repeats the checks.
+# Without them a bad shell would still be set, and an unknown user would be created.
 - name: Set the login shells
   ansible.builtin.user:
-    name: "{{ item.name }}"
-    shell: "{{ item.shell }}"
-  loop: "{{ user_environment_users | selectattr('shell', 'defined') | list }}"
+    name: "{{ item.item.name }}"
+    shell: "{{ item.item.shell }}"
+  loop: "{{ user_environment_shell_stat.results }}"
   loop_control:
-    label: "{{ item.name }}: {{ item.shell }}"
+    label: "{{ item.item.name }}: {{ item.item.shell }}"
+  when:
+    - item.item.name in getent_passwd
+    - item.stat.exists
+    - item.stat.executable | default(false)
+    - item.item.shell in (user_environment_etc_shells.content | b64decode).splitlines()

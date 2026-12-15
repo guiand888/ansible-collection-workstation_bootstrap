@@ -10,7 +10,7 @@ Per-user basics that are not packages: the **login shell** and a **home director
 ## What it does
 
 1. Validates `user_environment_users`: login names only, directories relative to the home directory with no `..` or empty component, every user must exist.
-2. For users with a `shell`: checks it is installed, executable and listed in `/etc/shells`, then sets it (`ansible.builtin.user`). It takes effect at the next login.
+2. For users with a `shell`: checks it is installed, executable and listed in `/etc/shells`, then sets it (`ansible.builtin.user`). Only entries for an existing user with a valid shell are changed, even when the play ignores the failed check. It takes effect at the next login.
 3. Creates the `directories`, owned by the user. **Every parent of a nested path is created and chowned too.** `ansible.builtin.file` only sets ownership on the leaf and creates missing parents as the invoking user, which is root under `become`: `Nextcloud/Work Files` would otherwise leave `~/Nextcloud` owned by root. An existing root-owned parent is corrected on the next run.
 4. Asserts the end state (shell and directory ownership; skipped in check mode), because plays that use `ignore_errors` would otherwise hide a failure.
 
