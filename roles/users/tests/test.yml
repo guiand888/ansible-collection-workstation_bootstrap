@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Test users
+  hosts: localhost
+  remote_user: root
+  roles:
+    - role: users
+      users_accounts:
+        - name: testuser
+          uid: 59001
+          shell: /bin/bash
+        - name: testuser2
+          uid: 59002
+          shell: /bin/sh
+          groups: [users]

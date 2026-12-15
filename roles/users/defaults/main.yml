@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for users
+# Creates login accounts, or adjusts existing ones. No passwords and no SSH keys: set a password
+# afterwards with passwd. The primary group is the distro default (a group named after the user on
+# Tumbleweed and Fedora).
+
+# users_enable: Whether to run this role at all
+users_enable: true
+
+# users_accounts: Accounts to create or adjust. Every key except `name` is optional.
+#   name:   login name
+#   uid:    numeric uid. An existing account with a different uid fails the run: it is never renumbered.
+#   shell:  absolute path of the login shell; it must be listed in /etc/shells, so install it first
+#   groups: supplementary groups, appended to the current ones; they must exist
+# Example:
+#   users_accounts:
+#     - { name: guillaume, uid: 1000, shell: /bin/bash, groups: [wheel] }
+#     - { name: gaston, uid: 1001, shell: /usr/bin/zsh }
+users_accounts: []
