@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for earlyoom
+
+# earlyoom_enable: Whether to run this role at all
+earlyoom_enable: true
+
+# earlyoom_package: Package that ships the daemon and its unit
+earlyoom_package: earlyoom
+
+# earlyoom_config_file: File the unit reads EARLYOOM_ARGS from through EnvironmentFile.
+# openSUSE Tumbleweed reads /etc/sysconfig/earlyoom; Fedora reads /etc/default/earlyoom, so override it there.
+earlyoom_config_file: /etc/sysconfig/earlyoom
+
+# earlyoom_args: Arguments passed to earlyoom. The unit splits the value on whitespace and runs no shell,
+# so write regular expressions without spaces and without quotes.
+#   -r 3600   memory report every hour
+#   -m 10     act when available memory and free swap are both below 10 %
+#   -s 10
+#   --avoid   never pick these processes as the victim (matched against the process name)
+earlyoom_args: >-
+  -r 3600 -m 10 -s 10
+  --avoid ^(sshd|sshd-session|systemd|systemd-journal|systemd-logind|dbus-broker|conmon|podman|earlyoom)$

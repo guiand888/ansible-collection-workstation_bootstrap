@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# tasks file for earlyoom
+
+- name: Configure earlyoom
+  when: earlyoom_enable | bool
+  become: true
+  block:
+    - name: Install earlyoom
+      ansible.builtin.package:
+        name: "{{ earlyoom_package }}"
+        state: present
+
+    - name: Write the daemon arguments
+      ansible.builtin.copy:
+        content: |
+          # Managed by Ansible (guiand888.workstation_bootstrap.earlyoom)
+          EARLYOOM_ARGS="{{ earlyoom_args | trim }}"
+        dest: "{{ earlyoom_config_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart earlyoom
+
+    - name: Enable and start earlyoom
+      ansible.builtin.systemd_service:
+        name: earlyoom.service
+        enabled: true
+        state: started
