@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+# defaults file for sysctl_config
+
+# sysctl_config_enable: Whether to run this role at all
+sysctl_config_enable: true
+
+# sysctl_config_file: Drop-in that holds the settings. systemd-sysctl reads /etc/sysctl.d at boot.
+sysctl_config_file: /etc/sysctl.d/90-workstation.conf
+
+# sysctl_config_settings: Kernel parameters, as `name: value`. Written to the drop-in and set at runtime.
+# Example:
+#   sysctl_config_settings:
+#     fs.inotify.max_user_instances: 2048
+sysctl_config_settings: {}

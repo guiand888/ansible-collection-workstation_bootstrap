@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+- name: Write the parameters to the drop-in and set them at runtime
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: "{{ sysctl_config_file }}"
+    sysctl_set: true
+    state: present
+    reload: true
+  loop: "{{ sysctl_config_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}={{ item.value }}"
